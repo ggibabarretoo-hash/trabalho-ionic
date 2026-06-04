@@ -1,0 +1,371 @@
+// Theme Variables & Custom Styles for MovieFinder Home
+.dark-content {
+  --background: #121212;
+  --color: #ffffff;
+}
+
+// Header Customizations
+.header-toolbar {
+  --background: #1c1c1e;
+  --color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: -0.5px;
+    color: #ffffff;
+
+    .brand-highlight {
+      color: #f5c518; // IMDb Yellow
+    }
+  }
+
+  .settings-btn {
+    --color: #a1a1a6;
+    font-size: 1.25rem;
+    
+    &:hover {
+      --color: #f5c518;
+    }
+  }
+}
+
+.search-toolbar {
+  --background: #1c1c1e;
+  padding-bottom: 8px;
+
+  .custom-searchbar {
+    --background: #2c2c2e;
+    --placeholder-color: #8e8e93;
+    --color: #ffffff;
+    --icon-color: #8e8e93;
+    --clear-button-color: #8e8e93;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+// API Status Banner
+.api-status-banner {
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+  &.mock-active {
+    background: rgba(245, 197, 24, 0.08);
+    color: #f5c518;
+  }
+
+  &.api-active {
+    background: rgba(48, 209, 88, 0.08);
+    color: #30d158;
+  }
+}
+
+// Section Titles
+.section-header {
+  padding: 18px 16px 8px 16px;
+  
+  h5 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: #ffffff;
+    border-left: 4px solid #f5c518;
+    padding-left: 10px;
+  }
+}
+
+// Horizontal Movie Carousel
+.movie-carousel-container {
+  width: 100%;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+.movie-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0 12px 12px 12px;
+  gap: 12px;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none; // Hide default scrollbar
+  }
+
+  .carousel-item {
+    flex: 0 0 145px;
+    scroll-snap-align: start;
+  }
+}
+
+// Movie Cards
+.movie-card, .movie-card-carousel {
+  margin: 0;
+  background: #1c1c1e;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .card-img-container {
+    position: relative;
+    padding-top: 150%; // 2:3 Movie Poster Aspect Ratio
+    background: #2c2c2e;
+    overflow: hidden;
+
+    img.movie-poster {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+  }
+
+  &:hover img.movie-poster {
+    transform: scale(1.05);
+  }
+
+  // Gold Rating Badge
+  .rating-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    --background: rgba(18, 18, 18, 0.75);
+    --color: #f5c518;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    .star-icon {
+      font-size: 0.85rem;
+    }
+  }
+
+  // Ranking Number for Top 50
+  .ranking-number {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    background: rgba(245, 197, 24, 0.95);
+    color: #000000;
+    font-weight: 900;
+    font-size: 0.8rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    z-index: 2;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  ion-card-header {
+    padding: 10px 10px 12px 10px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    .movie-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .movie-year {
+      font-size: 0.75rem;
+      color: #8e8e93;
+    }
+  }
+}
+
+// Carousel Card specific text overlays (Premium look)
+.movie-card-carousel {
+  height: 215px;
+
+  .carousel-text-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 24px 10px 8px 10px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 60%, rgba(0, 0, 0, 0) 100%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+
+    .movie-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .movie-year {
+      font-size: 0.7rem;
+      color: #bfbfbf;
+      margin-top: 2px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+  }
+}
+
+// Grid item padding overrides
+ion-col {
+  padding: 6px;
+}
+
+// Feedback Containers (Error, Empty)
+.feedback-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  
+  .feedback-icon-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 16px;
+
+    &.error-box {
+      background: rgba(255, 69, 58, 0.1);
+    }
+    &.empty-box {
+      background: rgba(255, 255, 255, 0.05);
+    }
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    color: #ffffff;
+  }
+
+  p {
+    font-size: 0.85rem;
+    color: #8e8e93;
+    margin: 0 0 20px 0;
+    max-width: 250px;
+  }
+
+  .retry-btn {
+    --background: #f5c518;
+    --color: #000000;
+    font-weight: 700;
+    --border-radius: 8px;
+    text-transform: none;
+  }
+}
+
+// Settings Modal
+.settings-modal {
+  --background: #1c1c1e;
+  --color: #ffffff;
+  --height: auto;
+  --border-radius: 16px;
+  
+  .modal-toolbar {
+    --background: #2c2c2e;
+    --color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .modal-content {
+    --background: #1c1c1e;
+    padding-bottom: 32px;
+  }
+
+  .settings-info {
+    text-align: center;
+    padding: 20px 0;
+
+    .settings-icon-large {
+      font-size: 3.5rem;
+      color: #f5c518;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+    }
+
+    p {
+      font-size: 0.85rem;
+      color: #8e8e93;
+      margin: 0;
+      line-height: 1.4;
+    }
+  }
+
+  .custom-input-item {
+    --background: #2c2c2e;
+    --color: #ffffff;
+    --border-radius: 8px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+
+    ion-input {
+      --color: #ffffff;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+  }
+
+  .settings-note {
+    font-size: 0.75rem;
+    color: #8e8e93;
+    display: block;
+    margin-bottom: 24px;
+    line-height: 1.35;
+  }
+
+  .save-btn {
+    --background: #f5c518;
+    --color: #000000;
+    font-weight: 700;
+    --border-radius: 8px;
+    margin: 0;
+  }
+}
+
+// Skeleton animations
+.skeleton-carousel {
+  display: flex;
+  overflow-x: hidden;
+  padding: 0 12px 12px 12px;
+  gap: 12px;
+
+  .skeleton-item {
+    flex: 0 0 145px;
+    height: 220px;
+  }
+}

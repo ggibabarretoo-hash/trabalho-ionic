@@ -1,0 +1,208 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="header-toolbar">
+    <ion-title class="brand-title">
+      🎬 Movie<span class="brand-highlight">Finder</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openSettings()" class="settings-btn">
+        <ion-icon name="settings-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar class="search-toolbar">
+    <ion-searchbar 
+      placeholder="Pesquisar filmes por título..." 
+      (ionInput)="onSearch($event)" 
+      [debounce]="300"
+      class="custom-searchbar"
+      [value]="searchQuery">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="dark-content">
+  <!-- API Status Banner -->
+  <div class="api-status-banner" [class.mock-active]="isUsingMock" [class.api-active]="!isUsingMock">
+    <div class="banner-text">
+      @if (isUsingMock) {
+        <span>✨ <strong>Modo Demo</strong> ativo. Clique na engrenagem no topo para inserir sua chave TMDb API.</span>
+      } @else {
+        <span>⚡ <strong>TMDb API</strong> conectada com sucesso! Exibindo dados em tempo real.</span>
+      }
+    </div>
+  </div>
+
+  <!-- Loading State (Skeleton) -->
+  @if (isLoading) {
+    <div class="section-header">
+      <ion-skeleton-text [animated]="true" style="width: 150px; height: 20px;"></ion-skeleton-text>
+    </div>
+    <div class="skeleton-carousel">
+      @for (s of skeletons; track $index) {
+        <div class="skeleton-item">
+          <ion-skeleton-text [animated]="true" style="width: 100%; height: 180px; border-radius: 8px;"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 70%; height: 12px; margin-top: 8px;"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 40%; height: 10px; margin-top: 4px;"></ion-skeleton-text>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Error Connection Feedback -->
+  @if (hasError && !isLoading) {
+    <div class="feedback-container error-container ion-padding ion-text-center">
+      <div class="feedback-icon-box error-box">
+        ⚠️
+      </div>
+      <h3>Erro de Conexão</h3>
+      <p>Não foi possível carregar os filmes. Verifique sua chave API ou conexão.</p>
+      <ion-button fill="solid" class="retry-btn" (click)="loadAllData()">
+        Tentar Novamente
+      </ion-button>
+    </div>
+  }
+
+  <!-- Main Dashboard Content -->
+  @if (!isLoading && !hasError) {
+
+    <!-- SEARCH MODE ACTIVE -->
+    @if (isSearchMode) {
+      <div class="section-header">
+        <h5>Resultados da busca por "{{ searchQuery }}" ({{ searchResults.length }})</h5>
+      </div>
+
+      @if (searchResults.length === 0) {
+        <div class="feedback-container empty-container ion-padding ion-text-center">
+          <div class="feedback-icon-box empty-box">
+            🔍
+          </div>
+          <h3>Nenhum Filme Encontrado</h3>
+          <p>Não encontramos nenhum filme correspondente à sua busca.</p>
+        </div>
+      } @else {
+        <ion-grid class="ion-no-padding ion-padding-bottom">
+          <ion-row class="ion-padding-horizontal">
+            @for (movie of searchResults; track movie.id) {
+              <ion-col size="6" size-sm="4" size-md="3" size-lg="2">
+                <ion-card appCardHover class="movie-card" (click)="viewDetails(movie.id)">
+                  <div class="card-img-container">
+                    <img [src]="movie.posterUrl" [alt]="movie.title" class="movie-poster" loading="lazy" 
+                         onerror="this.src='https://placehold.co/500x750/1e1e1e/ffd700?text=Sem+Poster'" />
+                    <ion-badge class="rating-badge">
+                      <ion-icon name="star" class="star-icon"></ion-icon>
+                      {{ movie.vote_average }}
+                    </ion-badge>
+                  </div>
+                  <ion-card-header class="ion-no-padding ion-padding-top ion-padding-horizontal">
+                    <ion-card-title class="movie-title">{{ movie.title | truncate:30 }}</ion-card-title>
+                    <span class="movie-year">{{ getYear(movie.release_date) }}</span>
+                  </ion-card-header>
+                </ion-card>
+              </ion-col>
+            }
+          </ion-row>
+        </ion-grid>
+      }
+    }
+
+    <!-- NORMAL DASHBOARD MODE (RECENT + TOP 50) -->
+    @else {
+      <!-- RECENT MOVIES (CAROUSEL) -->
+      @if (recentMovies.length > 0) {
+        <div class="section-header">
+          <h5>Filmes Recentes</h5>
+        </div>
+        <div class="movie-carousel-container">
+          <div class="movie-carousel-track">
+            @for (movie of recentMovies; track movie.id) {
+              <div class="carousel-item">
+                <ion-card appCardHover class="movie-card-carousel" (click)="viewDetails(movie.id)">
+                  <div class="card-img-container">
+                    <img [src]="movie.posterUrl" [alt]="movie.title" class="movie-poster" loading="lazy"
+                         onerror="this.src='https://placehold.co/500x750/1e1e1e/ffd700?text=Sem+Poster'" />
+                    <ion-badge class="rating-badge">
+                      <ion-icon name="star" class="star-icon"></ion-icon>
+                      {{ movie.vote_average }}
+                    </ion-badge>
+                  </div>
+                  <div class="carousel-text-overlay">
+                    <h6 class="movie-title">{{ movie.title | truncate:24 }}</h6>
+                    <span class="movie-year">{{ getYear(movie.release_date) }}</span>
+                  </div>
+                </ion-card>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- TOP 50 MOVIES (GRID) -->
+      @if (topMovies.length > 0) {
+        <div class="section-header">
+          <h5>Top 50 Filmes</h5>
+        </div>
+        <ion-grid class="ion-no-padding ion-padding-bottom">
+          <ion-row class="ion-padding-horizontal">
+            @for (movie of topMovies; track movie.id; let idx = $index) {
+              <ion-col size="6" size-sm="4" size-md="3" size-lg="2">
+                <ion-card appCardHover class="movie-card" (click)="viewDetails(movie.id)">
+                  <div class="card-img-container">
+                    <span class="ranking-number">#{{ idx + 1 }}</span>
+                    <img [src]="movie.posterUrl" [alt]="movie.title" class="movie-poster" loading="lazy"
+                         onerror="this.src='https://placehold.co/500x750/1e1e1e/ffd700?text=Sem+Poster'" />
+                    <ion-badge class="rating-badge">
+                      <ion-icon name="star" class="star-icon"></ion-icon>
+                      {{ movie.vote_average }}
+                    </ion-badge>
+                  </div>
+                  <ion-card-header class="ion-no-padding ion-padding-top ion-padding-horizontal">
+                    <ion-card-title class="movie-title">{{ movie.title | truncate:30 }}</ion-card-title>
+                    <span class="movie-year">{{ getYear(movie.release_date) }}</span>
+                  </ion-card-header>
+                </ion-card>
+              </ion-col>
+            }
+          </ion-row>
+        </ion-grid>
+      }
+    }
+  }
+
+  <!-- SETTINGS MODAL FOR API KEY -->
+  <ion-modal [isOpen]="isSettingsOpen" (didDismiss)="closeSettings()" class="settings-modal">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar class="modal-toolbar">
+          <ion-title>Configurar API Key</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeSettings()">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding modal-content">
+        <div class="settings-info">
+          <ion-icon name="key-outline" class="settings-icon-large"></ion-icon>
+          <h3>Chave de API do TMDb</h3>
+          <p>Para buscar filmes em tempo real direto do The Movie Database (TMDb), insira sua chave da API V3 abaixo.</p>
+        </div>
+        <ion-item class="custom-input-item">
+          <ion-label position="stacked">Chave API V3</ion-label>
+          <ion-input 
+            [(ngModel)]="apiKeyInput" 
+            placeholder="Ex: 8f9b9f93949f99f93e9..."
+            type="text"
+            clearInput="true">
+          </ion-input>
+        </ion-item>
+        <ion-note class="settings-note">
+          Se deixado em branco, o aplicativo utilizará automaticamente a base de dados de demonstração (Mock) integrada.
+        </ion-note>
+        <ion-button expand="block" class="save-btn" (click)="saveApiKey()">
+          Salvar Configuração
+        </ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

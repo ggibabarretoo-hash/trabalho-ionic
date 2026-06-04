@@ -1,0 +1,117 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="details-toolbar">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()" class="back-btn">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        <span>Voltar</span>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Detalhes do Filme</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="dark-details-content">
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="spinner-container">
+      <ion-spinner name="crescent" color="warning"></ion-spinner>
+      <p>Carregando detalhes do filme...</p>
+    </div>
+  }
+
+  <!-- Error Connection Feedback -->
+  @if (hasError && !isLoading) {
+    <div class="feedback-container error-container ion-padding ion-text-center">
+      <div class="feedback-icon-box error-box">
+        ⚠️
+      </div>
+      <h3>Erro de Conexão</h3>
+      <p>Não foi possível carregar os detalhes deste filme. Verifique sua chave API ou conexão.</p>
+      <ion-button fill="solid" class="retry-btn" (click)="loadMovieDetails()">
+        Tentar Novamente
+      </ion-button>
+    </div>
+  }
+
+  <!-- Main Details Content -->
+  @if (!isLoading && !hasError && movie) {
+    <div class="movie-backdrop-overlay" [style.background-image]="movie.backdropUrl ? 'url(' + movie.backdropUrl + ')' : 'none'">
+      <div class="backdrop-gradient"></div>
+    </div>
+
+    <div class="details-wrapper ion-padding">
+      <ion-grid>
+        <ion-row>
+          <!-- Left Column: Poster -->
+          <ion-col size="12" size-md="4" class="poster-column ion-text-center">
+            <div class="poster-card">
+              <img [src]="movie.posterUrl" [alt]="movie.title" class="details-poster"
+                   onerror="this.src='https://placehold.co/500x750/1e1e1e/ffd700?text=Sem+Poster'" />
+              <ion-badge class="details-rating-badge">
+                <ion-icon name="star" class="star-icon"></ion-icon>
+                {{ movie.vote_average }} / 10
+              </ion-badge>
+            </div>
+          </ion-col>
+
+          <!-- Right Column: Meta Information -->
+          <ion-col size="12" size-md="8" class="info-column ion-padding-horizontal">
+            <!-- Title with UpperCasePipe -->
+            <h1 class="details-title">{{ movie.title | uppercase }}</h1>
+            
+            <div class="meta-row">
+              <div class="meta-item">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <!-- DatePipe builtin pipe -->
+                <span>{{ movie.release_date | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+
+            <!-- Genres Badges -->
+            <div class="genres-row">
+              @if (movie.genre_names && movie.genre_names.length > 0) {
+                @for (genre of movie.genre_names; track genre) {
+                  <ion-badge class="genre-badge">{{ genre }}</ion-badge>
+                }
+              } @else if (movie.genres && movie.genres.length > 0) {
+                @for (genre of movie.genres; track genre.id) {
+                  <ion-badge class="genre-badge">{{ genre.name }}</ion-badge>
+                }
+              } @else {
+                <ion-badge class="genre-badge">Filme</ion-badge>
+              }
+            </div>
+
+            <!-- Synopsis / Overview with TruncatePipe -->
+            <div class="synopsis-section">
+              <h3>Sinopse</h3>
+              <!-- Custom Pipe TruncatePipe applied -->
+              <p class="synopsis-text">
+                {{ movie.overview | truncate:350 }}
+              </p>
+              
+              @if (movie.overview && movie.overview.length > 350) {
+                <div class="full-synopsis-box">
+                  <details>
+                    <summary>Ver sinopse completa</summary>
+                    <p class="full-synopsis-text">{{ movie.overview }}</p>
+                  </details>
+                </div>
+              }
+            </div>
+
+            <!-- IMDb-like Actions -->
+            <div class="actions-row">
+              <ion-button expand="block" fill="solid" class="watch-btn">
+                Assistir Trailer
+              </ion-button>
+              <ion-button expand="block" fill="outline" class="watchlist-btn">
+                + Adicionar à Watchlist
+              </ion-button>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  }
+</ion-content>
